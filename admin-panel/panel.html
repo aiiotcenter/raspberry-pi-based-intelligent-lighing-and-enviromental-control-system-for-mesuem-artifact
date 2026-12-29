@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Museum · Admin Panel</title>
+<style>
+:root{--bg:#f3f5f8;--card:#fff;--fg:#172033;--muted:#5b6475;--line:#d9dee7;--accent:#c9821f;--ok:#2f8a57;--warn:#b86e00;--bad:#c23b3b;
+  --c-t:#d0453a;--c-h:#2f6fc4;--c-l:#c9821f;--c-lamp:#8a64c8;--band:rgba(47,138,87,.10)}
+@media (prefers-color-scheme:dark){:root{--bg:#12151b;--card:#1a1f28;--fg:#e7eaf0;--muted:#9aa3b4;--line:#2c3340;--accent:#f0a83a;--ok:#4cbc7e;--warn:#f0a13a;--bad:#ec6464;
+  --c-t:#f0736a;--c-h:#6ea2ea;--c-l:#f0a83a;--c-lamp:#b394ea;--band:rgba(76,188,126,.12)}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:16px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+h1{margin:0;font-size:22px}
+h2{margin:0;font-size:15px}
+.sub{color:var(--muted);font-size:13px}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.badge{display:inline-block;min-width:18px;padding:0 5px;margin-left:4px;border-radius:9px;background:var(--bad);color:#fff;font-size:11px;line-height:18px;text-align:center}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:8px;min-width:0;align-content:start}
+.tile{border-left:4px solid var(--line)}
+.tile.ok{border-left-color:var(--ok)} .tile.warn{border-left-color:var(--warn)} .tile.bad{border-left-color:var(--bad)}
+.k{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.v{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.v small{font-size:15px;font-weight:600;color:var(--muted)}
+.pill{justify-self:start;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.ok-t{color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,transparent)}
+.warn-t{color:var(--warn);background:color-mix(in srgb,var(--warn) 17%,transparent)}
+.bad-t{color:var(--bad);background:color-mix(in srgb,var(--bad) 15%,transparent)}
+.dim-t{color:var(--muted);background:color-mix(in srgb,var(--muted) 15%,transparent)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media (max-width:820px){.row{grid-template-columns:1fr}}
+button,.btn{font:inherit;font-size:14px;font-weight:600;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer;text-decoration:none;display:inline-block}
+button:hover,.btn:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#1b1306}
+button.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.banner{border:1px solid var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--card));border-radius:12px;padding:12px 14px;display:grid;gap:6px}
+.banner.warning{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 10%,var(--card))}
+.banner ul{margin:0;padding-left:18px}
+.chart{position:relative}
+.chart canvas{width:100%;height:160px;display:block}
+.chart .tip{position:absolute;top:2px;right:6px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.legend b{display:inline-block;width:12px;height:10px;margin-right:5px;vertical-align:middle;background:var(--band);border:1px dashed var(--ok)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;font-size:13px}
+.stats div{background:var(--bg);border-radius:8px;padding:8px 10px}
+.stats b{display:block;font-size:16px;font-variant-numeric:tabular-nums}
+.slider{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.slider input{flex:1;min-width:160px;accent-color:var(--accent)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.unread td{background:color-mix(in srgb,var(--bad) 6%,transparent)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+fieldset{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:8px;margin:0;align-content:start}
+legend{font-weight:700;font-size:13px;padding:0 4px}
+label{display:grid;gap:3px;font-size:13px;color:var(--muted)}
+label.chk{display:flex;gap:8px;align-items:center;color:var(--fg)}
+input[type=number],input[type=text],input[type=password],input[type=email]{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);width:100%}
+pre{margin:0;max-height:300px;overflow:auto;background:var(--bg);border-radius:8px;padding:10px;font-size:12px;line-height:1.45}
+.empty{color:var(--muted);font-size:14px}
+.hidden{display:none!important}
+.msg{font-size:13px}
+svg.scene{width:100%;max-height:200px;display:block}
+#cone{transition:opacity .6s} #visitor{transition:opacity .4s}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Smart Museum · Admin Panel</h1>
+      <span class="sub" id="connTxt">Connecting…</span>
+    </div>
+    <div class="btns">
+      <span class="pill dim-t" id="connPill">…</span>
+      <button id="soundBtn" title="Play a sound on new alarms">🔔 Sound on</button>
+      <button id="notifyBtn" title="Allow browser notifications">Browser notifications</button>
+    </div>
+  </header>
+
+  <nav id="nav">
+    <button data-s="overview" class="on">Overview</button>
+    <button data-s="history">History</button>
+    <button data-s="alarm">Alarms<span class="badge hidden" id="badge">0</span></button>
+    <button data-s="settings">Settings</button>
+    <button data-s="console">Serial console</button>
+  </nav>
+
+  <div id="banner" class="banner hidden" role="alert">
+    <div class="btns" style="justify-content:space-between">
+      <h2 id="bannerTitle">Active alarm</h2>
+      <button id="silenceBtn">Silence</button>
+    </div>
+    <ul id="bannerList"></ul>
+  </div>
+
+  <!-- ================= OVERVIEW ================= -->
+  <section id="s-overview" class="wrap" style="padding:0">
+    <div class="tiles">
+      <div class="card tile" id="tT"><span class="k">Temperature</span><span class="v" id="vT">–</span><span class="pill dim-t" id="pT">–</span></div>
+      <div class="card tile" id="tH"><span class="k">Humidity</span><span class="v" id="vH">–</span><span class="pill dim-t" id="pH">–</span></div>
+      <div class="card tile" id="tL"><span class="k">Light (estimated)</span><span class="v" id="vL">–</span><span class="pill dim-t" id="pL">–</span></div>
+      <div class="card tile" id="tZ"><span class="k">Visitor</span><span class="v" id="vZ">–</span><span class="pill dim-t" id="pZ">–</span></div>
+      <div class="card tile" id="tLamp"><span class="k">Lamp</span><span class="v" id="vLamp">–</span><span class="pill dim-t" id="pLamp">–</span></div>
+      <div class="card tile" id="tD"><span class="k">Today's light dose</span><span class="v" id="vD">–</span><span class="pill dim-t" id="pD">–</span></div>
+    </div>
+
+    <div class="row">
+      <div class="card">
+        <div class="btns" style="justify-content:space-between"><h2>Live (last 5 minutes)</h2><span class="sub" id="liveTime"></span></div>
+        <div class="chart"><canvas id="cT"></canvas><span class="tip" id="tipcT"></span></div>
+        <div class="chart"><canvas id="cH"></canvas><span class="tip" id="tipcH"></span></div>
+        <div class="chart"><canvas id="cL"></canvas><span class="tip" id="tipcL"></span></div>
+        <div class="legend"><span><i style="background:var(--c-t)"></i>Temperature °C</span><span><i style="background:var(--c-h)"></i>Humidity %</span><span><i style="background:var(--c-l)"></i>Light lux</span><span><i style="background:var(--c-lamp)"></i>Lamp %</span><span><b></b>Safe range</span></div>
+      </div>
+      <div class="card">
+        <h2>Lighting control</h2>
+        <svg class="scene" viewBox="0 0 300 190" role="img" aria-label="Model view">
+          <defs><linearGradient id="beam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#f0a83a" stop-opacity=".85"/><stop offset="1" stop-color="#f0a83a" stop-opacity=".05"/></linearGradient></defs>
+          <rect x="10" y="160" width="280" height="10" rx="2" fill="var(--line)"/>
+          <polygon id="cone" points="146,150 154,150 205,40 95,40" fill="url(#beam)" opacity=".2"/>
+          <rect x="135" y="150" width="30" height="10" rx="2" fill="#8c95a6"/>
+          <rect x="120" y="110" width="60" height="50" fill="var(--card)" stroke="var(--muted)" stroke-width="1.5"/>
+          <path d="M142 110 C136 104 133 92 138 82 C143 73 146 67 144 60 H156 C154 67 157 73 162 82 C167 92 164 104 158 110 Z" fill="#4c6f8f"/>
+          <g id="visitor" opacity=".08" fill="var(--muted)"><circle cx="40" cy="78" r="10"/><path d="M28 91 H52 L55 140 H25 Z"/><rect x="29" y="140" width="8" height="20"/><rect x="43" y="140" width="8" height="20"/></g>
+        </svg>
+        <span class="sub" id="sceneTxt">–</span>
+        <div class="btns">
+          <button id="autoBtn">Automatic</button>
+          <button id="manBtn">Manual</button>
+          <span class="sub" id="modeTxt"></span>
+        </div>
+        <div class="slider">
+          <input id="lampSlider" type="range" min="0" max="100" value="50" aria-label="Lamp percentage">
+          <span id="lampSliderV" style="font-variant-numeric:tabular-nums;min-width:44px">50 %</span>
+        </div>
+        <span class="sub">Moving the slider switches the lamp to manual mode. The ESP32 keeps running in automatic mode even when the panel is closed.</span>
+        <h2 style="margin-top:6px">Recent alarms</h2>
+        <table><tbody id="recentAlarms"></tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= HISTORY ================= -->
+  <section id="s-history" class="card hidden">
+    <div class="btns" style="justify-content:space-between">
+      <div class="btns" id="range">
+        <button data-h="1" class="on">Last 1 hour</button>
+        <button data-h="6">6 hours</button>
+        <button data-h="24">24 hours</button>
+        <button data-h="168">7 days</button>
+        <button data-h="720">30 days</button>
+      </div>
+      <a class="btn" id="csvBtn" href="/api/export.csv?hours=1">⬇ Download CSV (Excel)</a>
+    </div>
+    <div class="stats" id="summary"></div>
+    <div class="chart"><canvas id="gT"></canvas><span class="tip" id="tipgT"></span></div>
+    <div class="chart"><canvas id="gH"></canvas><span class="tip" id="tipgH"></span></div>
+    <div class="chart"><canvas id="gL"></canvas><span class="tip" id="tipgL"></span></div>
+    <div class="legend"><span><i style="background:var(--c-t)"></i>Temperature °C</span><span><i style="background:var(--c-h)"></i>Humidity %</span><span><i style="background:var(--c-l)"></i>Light lux</span><span><i style="background:var(--c-lamp)"></i>Lamp %</span><span><b></b>Safe range</span></div>
+    <span class="sub" id="historyNote"></span>
+  </section>
+
+  <!-- ================= ALARMS ================= -->
+  <section id="s-alarm" class="card hidden">
+    <div class="btns" style="justify-content:space-between">
+      <h2>Alarm history</h2>
+      <button id="ackAllBtn">Mark all as read</button>
+    </div>
+    <table>
+      <thead><tr><th>Started</th><th>Level</th><th>Event</th><th>Duration</th><th></th></tr></thead>
+      <tbody id="alarmTable"></tbody>
+    </table>
+  </section>
+
+  <!-- ================= SETTINGS ================= -->
+  <section id="s-settings" class="card hidden">
+    <h2>Thresholds and settings</h2>
+    <span class="sub">Changes are saved to <code>settings.json</code>. Lighting settings are sent to the ESP32 immediately.</span>
+    <form id="settingsForm" class="form">
+      <fieldset><legend>Temperature (°C)</legend>
+        <label>Lower limit<input type="number" step="0.1" name="temp_min"></label>
+        <label>Upper limit<input type="number" step="0.1" name="temp_max"></label>
+        <label>Critical margin (how far past the limit counts as critical)<input type="number" step="0.1" name="critical_margin_temp"></label>
+      </fieldset>
+      <fieldset><legend>Humidity (%)</legend>
+        <label>Lower limit<input type="number" step="1" name="humidity_min"></label>
+        <label>Upper limit<input type="number" step="1" name="humidity_max"></label>
+        <label>Critical margin<input type="number" step="1" name="critical_margin_humidity"></label>
+      </fieldset>
+      <fieldset><legend>Light</legend>
+        <label>Maximum light (lux)<input type="number" step="1" name="lux_max"></label>
+        <label>Daily dose limit (lux·hours)<input type="number" step="10" name="daily_dose_max"></label>
+        <label>Lux calibration factor<input type="number" step="0.05" name="lux_calibration"></label>
+      </fieldset>
+      <fieldset><legend>Lighting (ESP32)</legend>
+        <label>Lamp % when nobody is there<input type="number" min="0" max="100" name="dim_brightness"></label>
+        <label>Lamp % when a visitor is present<input type="number" min="0" max="100" name="full_brightness"></label>
+        <label>Hold time after motion (s)<input type="number" min="1" max="3600" name="hold_s"></label>
+        <label>LDR light limit % (100 = off)<input type="number" min="0" max="100" name="light_limit_pct"></label>
+        <label>PIR filter (ms, higher = less sensitive)<input type="number" min="0" max="5000" step="50" name="pir_filter_ms"></label>
+      </fieldset>
+      <fieldset><legend>Alarms and logging</legend>
+        <label>Alarm delay (s)<input type="number" min="0" name="alarm_delay_s"></label>
+        <label>Logging interval (s)<input type="number" min="1" name="log_interval_s"></label>
+        <label>Keep records (days)<input type="number" min="1" name="retention_days"></label>
+        <label class="chk"><input type="checkbox" name="mac_notification"> Mac desktop notification</label>
+      </fieldset>
+      <fieldset><legend>Email alerts (optional)</legend>
+        <label class="chk"><input type="checkbox" name="email_enabled"> Send email</label>
+        <label>Recipient<input type="email" name="email_recipient"></label>
+        <label>Sender account<input type="email" name="email_user"></label>
+        <label>App password<input type="password" name="email_password" autocomplete="new-password"></label>
+        <label>SMTP server<input type="text" name="email_smtp"></label>
+        <label>SMTP port<input type="number" name="email_port"></label>
+      </fieldset>
+    </form>
+    <div class="btns"><button class="primary" id="saveBtn">Save</button><span class="msg" id="settingsMsg"></span></div>
+  </section>
+
+  <!-- ================= CONSOLE ================= -->
+  <section id="s-console" class="card hidden">
+    <h2>ESP32 serial console (latest lines)</h2>
+    <span class="sub">Same as the Arduino Serial Monitor. Check here when troubleshooting.</span>
+    <pre id="console">–</pre>
+  </section>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+let A = null, D = null, section = 'overview', historyHours = 1, soundOn = true, silenced = new Set(), known = null;
+const SEV = {critical:'Critical', warning:'Warning'};
+const chartTitle = {temperature:'Temperature (°C)', humidity:'Humidity (%)', lux:'Light (lux) · purple line: lamp %'};
+
+// ---------- tabs
+document.querySelectorAll('#nav button').forEach(b => b.onclick = () => {
+  section = b.dataset.s;
+  document.querySelectorAll('#nav button').forEach(x => x.classList.toggle('on', x === b));
+  ['overview','history','alarm','settings','console'].forEach(s => $('s-' + s).classList.toggle('hidden', s !== section));
+  if (section === 'history') loadHistory();
+  if (section === 'alarm') loadAlarms();
+  if (section === 'settings') fillSettingsForm();
+  if (section === 'console') loadConsole();
+  if (section === 'overview') draw();
+});
+
+// ---------- helpers
+const fmt = (v, n=1) => v == null ? '–' : Number(v).toFixed(n);
+const timeStr = z => new Date(z*1000).toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+const dateTimeStr = z => new Date(z*1000).toLocaleString('en-GB', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'});
+function duration(s){ s = Math.max(0, Math.round(s)); if (s < 60) return s + ' s'; if (s < 3600) return Math.round(s/60) + ' min'; return (s/3600).toFixed(1) + ' h'; }
+function pill(el, cls, txt){ el.className = 'pill ' + cls + '-t'; el.textContent = txt; }
+function tile(id, cls){ $(id).className = 'card tile ' + (cls || ''); }
+function post(url, body){ return fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)}).then(r => r.json()); }
+function esc(s){ const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+// ---------- charts (small multiples; threshold band + value on hover)
+function chart(id, pts, key, color, unit, band, extra){
+  const c = $(id), dpr = window.devicePixelRatio || 1, W = c.clientWidth, H = c.clientHeight;
+  if (!W) return;
+  c.width = W*dpr; c.height = H*dpr;
+  const x = c.getContext('2d'); x.scale(dpr, dpr); x.clearRect(0,0,W,H);
+  const p = {l:40, r:extra ? 34 : 10, t:20, b:20};
+  x.font = '600 12px system-ui'; x.fillStyle = color; x.fillText(chartTitle[key], p.l, 12);
+  const vals = pts.map(q => q[key]).filter(v => v != null);
+  if (vals.length < 2){ x.fillStyle = css('--muted'); x.font = '13px system-ui'; x.fillText('Not enough data yet', p.l, H/2); return; }
+  let lo = Math.min(...vals), hi = Math.max(...vals);
+  if (band){ lo = Math.min(lo, band[0]); hi = Math.max(hi, band[1]); }
+  const pad = Math.max((hi - lo) * 0.12, 0.5); lo -= pad; hi += pad;
+  if (key === 'lux') lo = Math.max(0, lo);
+  const t0 = pts[0].z, t1 = pts[pts.length-1].z || t0 + 1;
+  const X = z => p.l + (z - t0) / Math.max(1, t1 - t0) * (W - p.l - p.r);
+  const Y = v => p.t + (1 - (v - lo) / (hi - lo)) * (H - p.t - p.b);
+  x.font = '11px system-ui'; x.lineWidth = 1;
+  if (band){ x.fillStyle = css('--band'); x.fillRect(p.l, Y(band[1]), W - p.l - p.r, Y(band[0]) - Y(band[1]));
+    x.setLineDash([4,4]); x.strokeStyle = css('--ok');
+    [band[0], band[1]].forEach(v => { if (v > lo && v < hi){ x.beginPath(); x.moveTo(p.l, Y(v)); x.lineTo(W - p.r, Y(v)); x.stroke(); }});
+    x.setLineDash([]); }
+  // grid
+  x.strokeStyle = css('--line'); x.fillStyle = css('--muted');
+  for (let i = 0; i <= 3; i++){ const v = lo + (hi - lo) * i / 3; x.globalAlpha = .6; x.beginPath(); x.moveTo(p.l, Y(v)); x.lineTo(W - p.r, Y(v)); x.stroke(); x.globalAlpha = 1;
+    x.fillText(v.toFixed(key === 'lux' ? 0 : 1), 4, Y(v) + 4); }
+  // visitor shading
+  if (extra){ x.fillStyle = css('--c-lamp'); x.globalAlpha = .08;
+    pts.forEach((q, i) => { if (q.visitor && i < pts.length - 1) x.fillRect(X(q.z), p.t, Math.max(1, X(pts[i+1].z) - X(q.z)), H - p.t - p.b); });
+    x.globalAlpha = 1; }
+  // second series: lamp % (right axis 0-100)
+  if (extra){ const Y2 = v => p.t + (1 - v/100) * (H - p.t - p.b);
+    x.strokeStyle = css('--c-lamp'); x.lineWidth = 1.5; x.beginPath(); let first = true;
+    pts.forEach(q => { if (q.lamp == null){ first = true; return; } first ? x.moveTo(X(q.z), Y2(q.lamp)) : x.lineTo(X(q.z), Y2(q.lamp)); first = false; });
+    x.stroke(); x.fillStyle = css('--c-lamp'); x.fillText('100%', W - p.r + 3, p.t + 4); x.fillText('0%', W - p.r + 3, H - p.b); }
+  // main series (line breaks at gaps)
+  x.strokeStyle = color; x.lineWidth = 2; x.beginPath(); let first = true, prev = null;
+  const gap = Math.max(30, (t1 - t0) / 60);
+  pts.forEach(q => { const v = q[key];
+    if (v == null || (prev && q.z - prev > gap)) first = true;
+    if (v == null) return;
+    first ? x.moveTo(X(q.z), Y(v)) : x.lineTo(X(q.z), Y(v)); first = false; prev = q.z; });
+  x.stroke();
+  // time axis
+  x.fillStyle = css('--muted');
+  const fmtT = (t1 - t0) > 86400 ? dateTimeStr : timeStr;
+  x.fillText(fmtT(t0), p.l, H - 4); const s = fmtT(t1); x.fillText(s, W - p.r - x.measureText(s).width, H - 4);
+  // mouse
+  c.onmousemove = e => { const r = c.getBoundingClientRect(), mx = e.clientX - r.left;
+    let nearest = pts[0]; pts.forEach(q => { if (Math.abs(X(q.z) - mx) < Math.abs(X(nearest.z) - mx)) nearest = q; });
+    $('tip' + id).textContent = fmtT(nearest.z) + ' · ' + (nearest[key] == null ? '–' : fmt(nearest[key], key === 'lux' ? 0 : 1) + ' ' + unit) + (extra && nearest.lamp != null ? ' · lamp ' + Math.round(nearest.lamp) + '%' : ''); };
+  c.onmouseleave = () => { $('tip' + id).textContent = ''; };
+}
+
+function draw(){
+  if (!D || !A) return;
+  const pts = D.live;
+  chart('cT', pts, 'temperature', css('--c-t'), '°C', [A.temp_min, A.temp_max]);
+  chart('cH', pts, 'humidity', css('--c-h'), '%', [A.humidity_min, A.humidity_max]);
+  chart('cL', pts, 'lux', css('--c-l'), 'lux', [0, A.lux_max], true);
+}
+
+// ---------- sound + notifications
+let ctx = null;
+function beep(critical){
+  if (!soundOn) return;
+  try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+    [0, .25, critical ? .5 : null].filter(v => v != null).forEach(t => {
+      const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = critical ? 880 : 660;
+      g.gain.setValueAtTime(.15, ctx.currentTime + t); g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + t + .2);
+      o.connect(g).connect(ctx.destination); o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + .22); });
+  } catch(e){}
+}
+$('soundBtn').onclick = () => { soundOn = !soundOn; $('soundBtn').textContent = soundOn ? '🔔 Sound on' : '🔕 Sound off'; };
+$('notifyBtn').onclick = () => { if ('Notification' in window) Notification.requestPermission().then(updateNotifyBtn); };
+function updateNotifyBtn(){ const b = $('notifyBtn');
+  if (!('Notification' in window)) { b.classList.add('hidden'); return; }
+  if (Notification.permission === 'granted') { b.textContent = 'Notifications on'; b.disabled = true; } }
+updateNotifyBtn();
+$('silenceBtn').onclick = () => { (D ? D.active_alarms : []).forEach(a => silenced.add(a.id)); post('/api/alarm_ack', {}).then(refresh); };
+
+// ---------- main refresh
+function refresh(){
+  fetch('/api/status').then(r => r.json()).then(d => {
+    D = d; A = d.settings; const s = d.status || {}, b = d.connection;
+    const live = b.status === 'connected' && d.data_age != null && d.data_age < 10;
+    pill($('connPill'), live ? 'ok' : (b.status === 'connecting' ? 'warn' : 'bad'),
+      live ? (b.port === 'DEMO' ? 'DEMO (fake data)' : 'ESP32 connected') : (b.status === 'connecting' ? 'Connecting' : 'ESP32 not connected'));
+    $('connTxt').textContent = (b.port ? b.port + ' · ' : '') + (live ? 'Last data ' + fmt(d.data_age, 0) + ' s ago' : b.message);
+
+    // tiles
+    const stale = !live;
+    if (s.temperature != null){ $('vT').innerHTML = fmt(s.temperature) + ' <small>°C</small>';
+      const ok = s.temperature >= A.temp_min && s.temperature <= A.temp_max;
+      tile('tT', stale ? '' : ok ? 'ok' : 'bad'); pill($('pT'), ok ? 'ok' : 'bad', (ok ? 'Normal · ' : 'Out of range · ') + A.temp_min + '–' + A.temp_max + ' °C'); }
+    if (s.dht_error){ tile('tT','bad'); tile('tH','bad'); pill($('pT'),'bad','Sensor not responding'); pill($('pH'),'bad','Sensor not responding'); }
+    if (s.humidity != null && !s.dht_error){ $('vH').innerHTML = fmt(s.humidity) + ' <small>%</small>';
+      const ok = s.humidity >= A.humidity_min && s.humidity <= A.humidity_max;
+      tile('tH', stale ? '' : ok ? 'ok' : 'bad'); pill($('pH'), ok ? 'ok' : 'bad', (ok ? 'Normal · ' : 'Out of range · ') + A.humidity_min + '–' + A.humidity_max + '%'); }
+    if (s.lux != null){ $('vL').innerHTML = fmt(s.lux, 0) + ' <small>lux</small>';
+      const ok = s.lux <= A.lux_max; tile('tL', stale ? '' : ok ? 'ok' : 'warn');
+      pill($('pL'), ok ? 'ok' : 'warn', 'LDR ' + s.light + '% · limit ' + A.lux_max + ' lux'); }
+    if (s.visitor != null){ $('vZ').textContent = s.visitor ? 'Yes' : 'No'; tile('tZ', s.visitor ? 'ok' : '');
+      pill($('pZ'), s.visitor ? 'ok' : 'dim', (s.visit_count || 0) + ((s.visit_count === 1) ? ' visit today' : ' visits today')); }
+    if (s.lamp != null){ $('vLamp').innerHTML = s.lamp + ' <small>%</small>'; tile('tLamp', '');
+      pill($('pLamp'), s.mode === 'manual' ? 'warn' : 'dim', s.mode === 'manual' ? 'Manual' : s.mode === 'legacy_code' ? 'Old ESP32 code' : 'Automatic'); }
+    $('modeTxt').textContent = s.mode === 'legacy_code' ? "The ESP32 runs the old code: upload the new .ino file to control the lamp from here." : '';
+    if (s.dose != null){ $('vD').innerHTML = fmt(s.dose, 0) + ' <small>lux·h</small>';
+      const ratio = s.dose / A.daily_dose_max; tile('tD', ratio > 1 ? 'warn' : 'ok');
+      pill($('pD'), ratio > 1 ? 'warn' : 'ok', Math.round(ratio*100) + '% · limit ' + A.daily_dose_max); }
+
+    // scene
+    if (s.lamp != null){ $('cone').setAttribute('opacity', (0.08 + s.lamp/100*0.92).toFixed(2));
+      $('visitor').setAttribute('opacity', s.visitor ? '1' : '.08');
+      $('sceneTxt').textContent = s.mode === 'manual' ? 'Lamp set manually to ' + s.target + '%.'
+        : s.visitor ? 'Visitor detected, lamp going up to ' + A.full_brightness + '%.' : 'Nobody there, lamp dimmed to ' + A.dim_brightness + '%.'; }
+    $('autoBtn').classList.toggle('on', s.mode !== 'manual'); $('manBtn').classList.toggle('on', s.mode === 'manual');
+    if (s.mode === 'manual' && document.activeElement !== $('lampSlider')){ $('lampSlider').value = s.target; $('lampSliderV').textContent = s.target + ' %'; }
+    $('liveTime').textContent = s.ts ? timeStr(s.ts) : '';
+
+    // alarm banner
+    const act = d.active_alarms;
+    $('banner').classList.toggle('hidden', !act.length);
+    if (act.length){ const critical = act.some(a => a.level === 'critical');
+      $('banner').className = 'banner' + (critical ? '' : ' warning');
+      $('bannerTitle').textContent = act.length + (act.length > 1 ? ' active alarms' : ' active alarm');
+      $('bannerList').innerHTML = act.map(a => `<li><b>${SEV[a.level]}:</b> ${esc(a.message)} <span class="sub">(started ${duration(d.server_time - a.started)} ago)</span></li>`).join(''); }
+    // new alarm: sound + notification
+    const ids = new Set(act.map(a => a.id));
+    if (known){ act.filter(a => !known.has(a.id) && !silenced.has(a.id)).forEach(a => {
+      beep(a.level === 'critical');
+      if ('Notification' in window && Notification.permission === 'granted') new Notification('Museum: ' + SEV[a.level], {body: a.message}); }); }
+    known = ids;
+    $('badge').textContent = d.unread; $('badge').classList.toggle('hidden', !d.unread);
+    if (section === 'overview') draw();
+  }).catch(() => { pill($('connPill'), 'bad', 'Panel offline'); $('connTxt').textContent = 'panel.py may not be running.'; });
+}
+
+function recentAlarms(){
+  fetch('/api/alarms?limit=6').then(r => r.json()).then(d => {
+    $('recentAlarms').innerHTML = d.alarms.length ? d.alarms.map(a =>
+      `<tr><td class="num">${dateTimeStr(a.started)}</td><td><span class="pill ${a.ended ? 'dim' : a.level === 'critical' ? 'bad' : 'warn'}-t">${a.ended ? 'Resolved' : SEV[a.level]}</span></td><td>${esc(a.message)}</td></tr>`).join('')
+      : '<tr><td class="empty">No alarms yet. All normal.</td></tr>';
+  });
+}
+
+// ---------- lamp
+$('autoBtn').onclick = () => post('/api/lamp', {auto:true}).then(refresh);
+$('manBtn').onclick = () => post('/api/lamp', {value: $('lampSlider').value}).then(refresh);
+let lampTimer = null;
+$('lampSlider').oninput = e => { $('lampSliderV').textContent = e.target.value + ' %';
+  clearTimeout(lampTimer); lampTimer = setTimeout(() => post('/api/lamp', {value: e.target.value}), 150); };
+
+// ---------- history
+document.querySelectorAll('#range button').forEach(b => b.onclick = () => {
+  historyHours = +b.dataset.h; document.querySelectorAll('#range button').forEach(x => x.classList.toggle('on', x === b));
+  $('csvBtn').href = '/api/export.csv?hours=' + historyHours; loadHistory(); });
+function loadHistory(){
+  fetch('/api/history?hours=' + historyHours).then(r => r.json()).then(g => {
+    const o = g.summary, pts = g.points;
+    $('summary').innerHTML = [['Temperature min', fmt(o.temp_min) + ' °C'], ['Temperature max', fmt(o.temp_max) + ' °C'], ['Temperature average', fmt(o.temp_avg) + ' °C'],
+      ['Humidity min', fmt(o.humidity_min) + '%'], ['Humidity max', fmt(o.humidity_max) + '%'], ['Light max', fmt(o.lux_max, 0) + ' lux']]
+      .map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('');
+    $('historyNote').textContent = (o.count || 0) + ' records. While the panel is running, a record is saved every ' + A.log_interval_s + ' seconds.';
+    chart('gT', pts, 'temperature', css('--c-t'), '°C', [A.temp_min, A.temp_max]);
+    chart('gH', pts, 'humidity', css('--c-h'), '%', [A.humidity_min, A.humidity_max]);
+    chart('gL', pts, 'lux', css('--c-l'), 'lux', [0, A.lux_max], true);
+  });
+}
+
+// ---------- alarms
+function loadAlarms(){
+  fetch('/api/alarms').then(r => r.json()).then(d => {
+    const now = D ? D.server_time : Date.now()/1000;
+    $('alarmTable').innerHTML = d.alarms.length ? d.alarms.map(a => `<tr class="${a.acknowledged ? '' : 'unread'}">
+      <td class="num">${dateTimeStr(a.started)}</td>
+      <td><span class="pill ${a.level === 'critical' ? 'bad' : 'warn'}-t">${SEV[a.level]}</span></td>
+      <td>${esc(a.message)}${a.ended ? '' : ' <span class="pill bad-t">ongoing</span>'}</td>
+      <td class="num">${duration((a.ended || now) - a.started)}</td>
+      <td>${a.acknowledged ? '' : `<button data-id="${a.id}">Mark read</button>`}</td></tr>`).join('')
+      : '<tr><td colspan="5" class="empty">No alarms yet.</td></tr>';
+    $('alarmTable').querySelectorAll('button[data-id]').forEach(b => b.onclick = () => post('/api/alarm_ack', {id: +b.dataset.id}).then(() => { loadAlarms(); refresh(); }));
+  });
+}
+$('ackAllBtn').onclick = () => post('/api/alarm_ack', {}).then(() => { loadAlarms(); refresh(); });
+
+// ---------- settings
+function fillSettingsForm(){
+  if (!A) return;
+  const f = $('settingsForm');
+  Object.entries(A).forEach(([k, v]) => { const el = f.elements[k]; if (!el) return;
+    if (el.type === 'checkbox') el.checked = !!v; else el.value = v; });
+}
+$('saveBtn').onclick = () => {
+  const f = $('settingsForm'), data = {};
+  Array.from(f.elements).forEach(el => { if (!el.name) return; data[el.name] = el.type === 'checkbox' ? el.checked : el.value; });
+  post('/api/settings', data).then(r => {
+    $('settingsMsg').textContent = r.ok ? '✓ Saved' : '⚠ ' + r.error;
+    $('settingsMsg').style.color = r.ok ? 'var(--ok)' : 'var(--bad)';
+    setTimeout(() => $('settingsMsg').textContent = '', 4000); refresh(); });
+};
+
+// ---------- console
+function loadConsole(){ fetch('/api/console').then(r => r.json()).then(d => { const p = $('console'); const atBottom = p.scrollTop + p.clientHeight >= p.scrollHeight - 5;
+  p.textContent = d.lines.join('\n') || '(no lines yet)'; if (atBottom) p.scrollTop = p.scrollHeight; }); }
+
+// ---------- timers
+const firstSection = location.hash.slice(1);
+if (firstSection) { const b = document.querySelector(`#nav button[data-s="${firstSection}"]`); if (b) setTimeout(() => b.click(), 300); }
+refresh(); recentAlarms();
+setInterval(refresh, 1000);
+setInterval(() => { recentAlarms(); if (section === 'console') loadConsole(); if (section === 'alarm') loadAlarms(); }, 3000);
+setInterval(() => { if (section === 'history') loadHistory(); }, 30000);
+window.addEventListener('resize', () => { draw(); if (section === 'history') loadHistory(); });
+</script>
+</body>
+</html>

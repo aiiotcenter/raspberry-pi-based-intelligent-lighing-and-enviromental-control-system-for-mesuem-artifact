@@ -1,0 +1,9 @@
+# Wi-Fi credentials for the ESP32 (copy secrets.example.h to secrets.h)
+firmware/museum_panel_esp32/secrets.h
+
+# Created at runtime by panel.py
+settings.json
+*.db
+
+__pycache__/
+.DS_Store
